@@ -1,0 +1,53 @@
+replicaCount:
+  frontend: 2
+  backend: 2
+
+image:
+  frontend:
+    repository: your-registry/medical-frontend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  backend:
+    repository: your-registry/medical-backend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+
+service:
+  frontend:
+    type: ClusterIP
+    port: 80
+  backend:
+    type: ClusterIP
+    port: 5000
+
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: nginx
+  hosts:
+    - host: med-app.local
+      paths:
+        - /
+  tls: [] # - secretName: med-app-tls, hosts: [med-app.example.com]
+
+resources:
+  frontend: {}
+  backend: {}
+
+autoscaling:
+  frontend:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 60
+  backend:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 60
+
+env:
+  backend:
+    DATABASE_URL: "postgres://user:pass@postgres:5432/meddb"
+    NODE_ENV: production
+
